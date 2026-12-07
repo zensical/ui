@@ -27,6 +27,11 @@
  * Rules: general
  * ------------------------------------------------------------------------- */
 
+/* Math labels */
+.katex {
+  color: inherit;
+}
+
 /* Disable SVG shadows that bypass themeVariables.dropShadow */
 [filter*="drop-shadow"],
 [style*="drop-shadow"] {
