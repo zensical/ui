@@ -243,6 +243,16 @@ kbd {
     display: flow-root;
     line-height: 1.5;
 
+    // Keep annotations above following content while they fade out
+    &:is(:focus-within, :has(.md-tooltip)) {
+      z-index: 1;
+    }
+
+    // Raise active annotations above those fading out in other code blocks
+    &:has(.md-tooltip--active) {
+      z-index: 2;
+    }
+
     // Code block
     > code {
       display: block;

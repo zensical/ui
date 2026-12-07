@@ -87,6 +87,11 @@
   // Hack: promote to own layer to reduce jitter
   backface-visibility: hidden;
 
+  // Drop code annotations by one level immediately when they fade out
+  :where(pre) & {
+    transition-property: transform, opacity;
+  }
+
   // Active tooltip
   &--active {
     z-index: 2;
@@ -96,6 +101,11 @@
       opacity   250ms,
       z-index     0ms;
     transform: translateY(0);
+
+    // Keep code annotation markers above the popup
+    :where(pre) & {
+      z-index: 1;
+    }
   }
 
   // Inline tooltip
@@ -194,6 +204,11 @@
     // content, because transitions are defined on anchor elements
     .md-annotation & {
       transition: z-index 250ms;
+
+      // Reset code annotation markers below incoming popups immediately
+      :where(pre) & {
+        transition-duration: 0ms;
+      }
     }
 
     // [screen]: Render annotation markers as icons
