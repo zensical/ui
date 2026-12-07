@@ -33,6 +33,29 @@
   // Arithmatex container
   div.arithmatex {
     overflow: auto;
+    scrollbar-color: var(--md-default-fg-color--lighter) transparent;
+    scrollbar-width: thin;
+
+    // Arithmatex container on hover
+    &:hover {
+      scrollbar-color: var(--md-accent-fg-color) transparent;
+    }
+
+    // Webkit scrollbar
+    &::-webkit-scrollbar {
+      width: px2rem(4px);
+      height: px2rem(4px);
+    }
+
+    // Webkit scrollbar thumb
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--md-default-fg-color--lighter);
+
+      // Webkit scrollbar thumb on hover
+      &:hover {
+        background-color: var(--md-accent-fg-color);
+      }
+    }
 
     // [mobile -]: Align with body copy
     @include break-to-device(mobile) {
