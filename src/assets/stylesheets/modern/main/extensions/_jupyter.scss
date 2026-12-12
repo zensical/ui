@@ -1,0 +1,172 @@
+////
+/// Copyright (c) 2025-2026 Zensical and contributors
+///
+/// SPDX-License-Identifier: MIT
+/// Third-party contributions licensed under DCO
+///
+/// Permission is hereby granted, free of charge, to any person obtaining a
+/// copy of this software and associated documentation files (the "Software"),
+/// to deal in the Software without restriction, including without limitation
+/// the rights to use, copy, modify, merge, publish, distribute, sublicense,
+/// and/or sell copies of the Software, and to permit persons to whom the
+/// Software is furnished to do so, subject to the following conditions:
+///
+/// The above copyright notice and this permission notice shall be included in
+/// all copies or substantial portions of the Software.
+///
+/// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+/// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+/// FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL
+/// THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+/// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+/// FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+/// DEALINGS
+////
+
+// ----------------------------------------------------------------------------
+// Rules
+// ----------------------------------------------------------------------------
+
+// Notebook styles are scoped so ordinary content retains its theme styling.
+.md-typeset .jupyter-wrapper {
+  --jp-content-font-color1: var(--md-default-fg-color);
+  --jp-ui-font-family: var(--md-text-font-family);
+
+  color-scheme: light;
+  max-width: 100%;
+
+  &[data-jp-theme-light="false"] {
+    color-scheme: dark;
+  }
+
+  .jp-Notebook {
+    padding: 0;
+  }
+
+  .jp-Cell {
+    margin-block: 1em;
+  }
+
+  .jp-Cell-inputWrapper,
+  .jp-InputArea,
+  .jp-OutputArea-child {
+    display: flex;
+    min-width: 0;
+  }
+
+  .jp-InputArea,
+  .jp-InputArea-editor,
+  .jp-OutputArea-output {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .jp-InputPrompt,
+  .jp-OutputPrompt {
+    flex: 0 0 4.5em;
+    padding-block-start: 0.6em;
+    padding-inline-end: 0.8em;
+    font-family: var(--md-code-font-family);
+    font-size: 0.75em;
+    color: var(--md-default-fg-color--light);
+    text-align: end;
+  }
+
+  .jp-Collapser,
+  .clipboard-copy-txt {
+    display: none;
+  }
+
+  .jp-InputArea-editor {
+    overflow: auto;
+    color: var(--md-code-fg-color);
+    background-color: var(--md-code-bg-color);
+    border-radius: 0.25em;
+
+    .CodeMirror {
+      position: relative;
+    }
+
+    .highlight,
+    pre {
+      margin: 0;
+    }
+
+    pre {
+      padding: 0.75em 1em;
+      padding-inline-end: 3em;
+      font-family: var(--md-code-font-family);
+    }
+  }
+
+  .notebook-copy {
+    position: absolute;
+    inset-block-start: 0.4em;
+    inset-inline-end: 0.4em;
+    z-index: 1;
+    padding: 0.25em;
+    color: var(--md-default-fg-color--light);
+    cursor: pointer;
+    opacity: 0;
+    transition: color 250ms, opacity 250ms;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--md-accent-fg-color);
+    }
+  }
+
+  .CodeMirror:hover .notebook-copy,
+  .CodeMirror:focus-within .notebook-copy {
+    opacity: 1;
+  }
+
+  .jp-OutputArea-child {
+    margin-block: 0.35em;
+  }
+
+  .jp-OutputArea-output {
+    overflow-x: auto;
+
+    pre {
+      margin-block: 0.5em;
+      font-family: var(--md-code-font-family);
+    }
+
+    img,
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    table.dataframe {
+      font-size: 0.75em;
+      border-collapse: collapse;
+
+      th,
+      td {
+        padding: 0.5em 0.75em;
+        border: 1px solid var(--md-default-fg-color--lightest);
+      }
+
+      th {
+        background-color: var(--md-code-bg-color);
+      }
+    }
+  }
+
+  .celltoolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    padding: 0.5em 1em;
+    font-size: 0.75em;
+    color: var(--md-default-fg-color--light);
+  }
+
+  @media print {
+    .notebook-copy {
+      display: none;
+    }
+  }
+}

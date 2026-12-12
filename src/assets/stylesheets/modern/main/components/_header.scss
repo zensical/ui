@@ -120,7 +120,8 @@
     }
 
     // Button for search
-    &[for="__search"] {
+    &[for="__search"],
+    &[data-md-component="search-toggle"] {
 
       // [tablet landscape +]: Hide button
       @include break-from-device(tablet landscape) {
@@ -139,7 +140,8 @@
     }
 
     // Button for drawer
-    &[for="__drawer"] {
+    &[for="__drawer"],
+    &[data-md-component="drawer"] {
 
       // [screen +]: Hide button
       @include break-from-device(screen) {
