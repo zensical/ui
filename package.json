@@ -1,6 +1,6 @@
 {
   "name": "ui",
-  "version": "0.0.44",
+  "version": "0.0.45",
   "description": "Zensical user interface",
   "bugs": {
     "url": "https://github.com/zensical/ui/issues",
@@ -66,6 +66,9 @@
   },
   "engines": {
     "node": ">= 24"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   },
   "allowScripts": {
     "esbuild@0.28.1": true
