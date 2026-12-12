@@ -139,7 +139,8 @@
     }
 
     // Button for drawer
-    &[for="__drawer"] {
+    &[for="__drawer"],
+    &[data-md-component="drawer"] {
 
       // [screen +]: Hide button
       @include break-from-device(screen) {

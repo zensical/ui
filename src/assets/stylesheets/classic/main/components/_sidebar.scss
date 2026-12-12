@@ -53,15 +53,19 @@
       display: block;
       width: px2rem(242px);
       height: 100%;
+      visibility: hidden;
       background-color: var(--md-default-bg-color);
       transition:
         transform  250ms cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow 250ms;
+        box-shadow 250ms,
+        visibility 0s 250ms;
       transform: translateX(0);
 
       // Show sidebar when drawer is active
       [data-md-toggle="drawer"]:checked ~ .md-container & {
+        visibility: visible;
         box-shadow: var(--md-shadow-z3);
+        transition-delay: 0s;
         transform: translateX(px2rem(242px));
 
         // Adjust for right-to-left languages
