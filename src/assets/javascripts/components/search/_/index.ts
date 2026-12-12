@@ -40,7 +40,7 @@ import css from "../client/index.css"
 import { SearchIndex } from "../schema"
 import { configuration } from "~/_"
 import { h } from "~/utilities"
-import { getElement, setLocation, watchToggle } from "~/browser"
+import { getOptionalElement, setLocation, watchToggle } from "~/browser"
 
 /* ----------------------------------------------------------------------------
  * Types
@@ -82,6 +82,19 @@ export function mountSearch(
 ): Observable<Component<Search>> {
   const config = configuration()
 
+  // Set up mobile search button
+  const label = getOptionalElement<HTMLLabelElement>(".md-header [for=__search]")
+  const button = label ? document.createElement("button") : undefined
+  if (button && label) {
+    for (const { name, value } of Array.from(label.attributes))
+      if (name !== "for") button.setAttribute(name, value)
+    button.type = "button"
+    button.dataset.mdComponent = "search-toggle"
+    button.setAttribute("aria-haspopup", "dialog")
+    button.append(...Array.from(label.childNodes))
+    label.replaceWith(button)
+  }
+
   // Create host to attach the search to
   const host = document.createElement("div")
   document.body.appendChild(host)
@@ -116,6 +129,9 @@ export function mountSearch(
       open()
     })
 
+    if (button)
+      fromEvent(button, "click").subscribe(() => open())
+
     // Open search on mobile
     watchToggle("search")
       .pipe(skip(1))
@@ -126,8 +142,8 @@ export function mountSearch(
     el.hidden = true
 
     // Also hide search button in mobile view
-    let button = getElement("label[for=__search]")
-    button.hidden = true
+    if (button)
+      button.hidden = true
   }
 
   // Return nothing
