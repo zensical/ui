@@ -31,9 +31,11 @@ import {
   Observable,
   Subject,
   catchError,
+  combineLatest,
   defer,
   delay,
   filter,
+  fromEvent,
   map,
   merge,
   mergeWith,
@@ -46,6 +48,7 @@ import {
   at,
   getActiveElement,
   getOptionalElement,
+  getToggle,
   requestJSON,
   setLocation,
   setToggle,
@@ -56,6 +59,7 @@ import {
   watchMedia,
   watchPrint,
   watchScript,
+  watchToggle,
   watchViewport,
 } from "./browser";
 import {
@@ -173,6 +177,52 @@ merge(location$, target$)
     setToggle("search", false);
   });
 
+// Set up drawer toggle button
+const label = getOptionalElement<HTMLLabelElement>(".md-header [for=__drawer]");
+const drawer = label ? document.createElement("button") : undefined;
+if (drawer && label) {
+  for (const { name, value } of Array.from(label.attributes))
+    if (name !== "for") drawer.setAttribute(name, value);
+  drawer.type = "button";
+  drawer.dataset.mdComponent = "drawer";
+  drawer.append(...Array.from(label.childNodes));
+  label.replaceWith(drawer);
+
+  // Toggle drawer when clicking on button
+  fromEvent(drawer, "click").subscribe(() =>
+    setToggle("drawer", !getToggle("drawer")),
+  );
+
+  // Close drawer when clicking on overlay
+  const overlay = getOptionalElement(".md-overlay");
+  if (overlay)
+    fromEvent(overlay, "click").subscribe((ev) => {
+      ev.preventDefault();
+      setToggle("drawer", false);
+      drawer.focus();
+    });
+
+  // Keep drawer accessible across page and viewport changes
+  document$
+    .pipe(
+      map(() => getOptionalElement(".md-sidebar--primary")),
+      switchMap((el) => el
+        ? combineLatest([watchToggle("drawer"), screen$]).pipe(
+            map(([active, screen]) => ({ el, active, screen })),
+          )
+        : EMPTY,
+      ),
+    )
+      .subscribe(({ el, active, screen }) => {
+        el.id ||= "__nav";
+        const hidden = !active && !screen;
+        if (hidden && el.contains(getActiveElement() ?? null)) drawer.focus();
+        el.inert = hidden;
+        drawer.setAttribute("aria-controls", el.id);
+        drawer.setAttribute("aria-expanded", `${active}`);
+      });
+}
+
 // Set up global keyboard handlers
 keyboard$
   .pipe(filter(({ mode, meta }) => mode === "global" && !meta))
@@ -205,6 +255,15 @@ keyboard$
       case "Enter":
         const active = getActiveElement();
         if (active instanceof HTMLLabelElement) active.click();
+        break;
+
+      // Close navigation drawer
+      case "Escape":
+        if (getToggle("drawer")) {
+          setToggle("drawer", false);
+          drawer?.focus();
+          key.claim();
+        }
     }
   });
 

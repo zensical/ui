@@ -67,9 +67,9 @@
     {% endblock %}
     {% block styles %}
       {% if config.theme.variant == "modern" %}
-        {% set href = 'assets/stylesheets/modern/main.66234c7e.min.css' | url %}
+        {% set href = 'assets/stylesheets/modern/main.54a31071.min.css' | url %}
       {% else %}
-        {% set href = 'assets/stylesheets/classic/main.616b03a6.min.css' | url %}
+        {% set href = 'assets/stylesheets/classic/main.2c3419bb.min.css' | url %}
       {% endif %}
       <link rel="stylesheet" href="{{ href }}">
       {% if config.theme.palette %}
@@ -298,7 +298,7 @@
       </script>
     {% endblock %}
     {% block scripts %}
-      <script src="{{ 'assets/javascripts/bundle.6e080b7b.min.js' | url }}"></script>
+      <script src="{{ 'assets/javascripts/bundle.c7f7056a.min.js' | url }}"></script>
       {% if timeago %}
         <script src="{{ 'assets/javascripts/git-revision-date-localized.592bf61f.min.js' | url }}"></script>
       {% endif %}
