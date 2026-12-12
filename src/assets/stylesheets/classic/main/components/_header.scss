@@ -122,7 +122,8 @@
     }
 
     // Button for search
-    &[for="__search"] {
+    &[for="__search"],
+    &[data-md-component="search-toggle"] {
 
       // [tablet landscape +]: Hide button
       @include break-from-device(tablet landscape) {
