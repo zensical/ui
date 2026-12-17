@@ -89,7 +89,7 @@ import {
   setupAlternate,
   setupClipboardJS,
   setupInstantNavigation,
-  setupNotebookTheming,
+  setupNotebook,
   setupRedirects,
   setupVersionSelector,
 } from "./integrations";
@@ -152,8 +152,8 @@ setupClipboardJS({ alert$ });
 // Set up language selector
 setupAlternate({ document$ });
 
-// Set up notebook palette integration
-setupNotebookTheming({ document$ });
+// Prepare notebook cells before mounting code blocks
+setupNotebook({ document$ });
 
 // Set up progress indicator
 const progress$ = new Subject<number>();

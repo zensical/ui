@@ -23,65 +23,194 @@
  * IN THE SOFTWARE.
  */
 
-import type { Observable } from "rxjs"
+import {
+  EMPTY,
+  Observable,
+  distinctUntilChanged,
+  map,
+  merge,
+  share,
+  startWith,
+  switchMap,
+  tap
+} from "rxjs"
 
-/** Notebook theme state is synchronized with the site's palette. */
-export function setupNotebookTheming(
-  { document$ }: { document$: Observable<Document> }
-): void {
-  let update = () => {}
-  const observer = new MutationObserver(() => update())
+import { getElements, watchElementAttributes } from "~/browser"
+import { h } from "~/utilities"
 
-  document$.subscribe(() => {
-    observer.disconnect()
-    const notebooks = Array.from(
-      document.querySelectorAll<HTMLElement>(".jupyter-wrapper")
-    ).map(wrapper => {
-      let selector = wrapper.dataset.jupyterDarkSelector?.trim() ?? ""
-      if (selector) {
-        try {
-          wrapper.matches(selector)
-        } catch (error) {
-          console.error("Invalid notebook dark_selector:", selector, error)
-          selector = ""
-        }
-      }
-      return { wrapper, selector }
-    })
+/* ----------------------------------------------------------------------------
+ * Helper types
+ * ------------------------------------------------------------------------- */
 
-    update = () => {
-      for (const { wrapper, selector } of notebooks) {
-        const theme = wrapper.dataset.jupyterTheme
-        const scheme = wrapper.closest("[data-md-color-scheme]")
-          ?.getAttribute("data-md-color-scheme")
-        const dark = theme === "dark" || theme !== "light" && (
-          selector
-            ? wrapper.closest(selector) !== null
-            : scheme === (wrapper.dataset.jupyterDarkScheme ?? "slate")
-        )
-        const light = dark ? "false" : "true"
-        const name = dark ? "JupyterLab Dark" : "JupyterLab Light"
-        for (const element of [
-          wrapper,
-          ...Array.from(wrapper.querySelectorAll<HTMLElement>(".jp-Notebook"))
-        ]) {
-          // Unchanged attributes are retained so observer callbacks settle.
-          if (element.getAttribute("data-jp-theme-light") !== light)
-            element.setAttribute("data-jp-theme-light", light)
-          if (element.getAttribute("data-jp-theme-name") !== name)
-            element.setAttribute("data-jp-theme-name", name)
-        }
-      }
+/**
+ * Setup options
+ */
+interface SetupOptions {
+  document$: Observable<Document>      // Document subject
+}
+
+/* ----------------------------------------------------------------------------
+ * Helper functions
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Prepare notebook inputs before mounting regular code blocks
+ *
+ * @param el - Notebook wrapper
+ */
+function prepareNotebook(el: HTMLElement): void {
+  const inputs = getElements(".jp-InputArea-editor .highlight-ipynb > pre", el)
+  for (const pre of inputs) {
+    if (pre.querySelector(":scope > code"))
+      continue
+
+    // Empty cells can still have saved outputs
+    if (!pre.textContent?.trim()) {
+      pre.closest(".jp-Cell-inputWrapper")?.setAttribute("hidden", "")
+      continue
     }
-    update()
 
-    // Ancestor attributes are observed for custom class and attribute
-    // selectors. Observers for detached pages are removed on navigation.
-    const ancestors = new Set<Element>()
-    for (const { wrapper } of notebooks)
-      for (let element: Element | null = wrapper; element; element = element.parentElement)
-        ancestors.add(element)
-    for (const element of ancestors)
-      observer.observe(element, { attributes: true })
-  })
+    // Retain the syntax highlighting emitted by Pygments
+    const code = h("code")
+    while (pre.firstChild)
+      code.appendChild(pre.firstChild)
+    pre.appendChild(code)
+
+    // Replace the exporter's copy control with the native code toolbar
+    const button = pre.closest(".CodeMirror")?.querySelector(".notebook-copy")
+    if (button) {
+      if (!pre.closest(".no-copy"))
+        pre.classList.add("copy")
+      button.remove()
+    }
+  }
+
+  // Keep the prompt direction available to screen readers
+  for (const prompt of getElements(".jp-InputPrompt, .jp-OutputPrompt", el)) {
+    const match = prompt.textContent?.match(/^(In|Out)\s*(\[[\d\s*]*\]):$/)
+    if (match && !prompt.childElementCount)
+      prompt.replaceChildren(
+        h("span", { class: "md-visually-hidden" }, `${match[1]} `),
+        match[2]
+      )
+  }
+}
+
+/**
+ * Resolve a custom dark selector, falling back to the configured scheme
+ * if the selector is invalid.
+ *
+ * @param el - Notebook wrapper
+ *
+ * @returns Dark selector, if valid
+ */
+function getDarkSelector(el: HTMLElement): string | undefined {
+  const selector = el.dataset.jupyterDarkSelector?.trim()
+  if (selector) {
+    try {
+      el.matches(selector)
+      return selector
+    } catch (error) {
+      console.error("Invalid notebook dark_selector:", selector, error)
+    }
+  }
+  return undefined
+}
+
+/**
+ * Check whether a notebook should use the dark palette
+ *
+ * @param el - Notebook wrapper
+ * @param selector - Custom dark selector
+ *
+ * @returns Whether the notebook is dark
+ */
+function isDark(el: HTMLElement, selector?: string): boolean {
+  const theme = el.dataset.jupyterTheme
+  if (theme === "dark" || theme === "light")
+    return theme === "dark"
+
+  if (selector)
+    return el.closest(selector) !== null
+
+  const parent = el.closest<HTMLElement>("[data-md-color-scheme]")
+  const scheme = el.dataset.jupyterDarkScheme ?? "slate"
+  return parent?.dataset.mdColorScheme === scheme
+}
+
+/**
+ * Watch for changes to each notebook's effective palette
+ *
+ * @param els - Notebook wrappers on the current page
+ *
+ * @returns Notebook theme observable
+ */
+function watchNotebookThemes(
+  els: HTMLElement[]
+): Observable<{ el: HTMLElement, dark: boolean }> {
+  if (!els.length)
+    return EMPTY
+
+  // Resolve custom dark selectors for each notebook
+  const notebooks = els.map(el => ({ el, selector: getDarkSelector(el) }))
+
+  // Custom selectors can depend on any attribute of an ancestor.
+  // Share one observer for all notebooks on the current page.
+  const ancestors = new Set<HTMLElement>()
+  for (const el of els) {
+    let parent: HTMLElement | null = el
+    while (parent && !ancestors.has(parent)) {
+      ancestors.add(parent)
+      parent = parent.parentElement
+    }
+  }
+
+  // If any notebook has a custom selector, we cannot watch for attributes
+  const attributes = notebooks.some(({ selector }) => selector)
+    ? undefined
+    : [
+        "data-md-color-scheme",
+        "data-jupyter-theme",
+        "data-jupyter-dark-scheme"
+      ]
+
+  // Watch for changes to any ancestor's attributes and share the observable
+  const changes$ = watchElementAttributes(ancestors, attributes)
+    .pipe(share())
+
+  // Emit the effective palette for each notebook whenever any ancestor changes
+  return merge(
+      ...notebooks.map(({ el, selector }) => changes$
+        .pipe(
+          startWith(undefined),
+          map(() => isDark(el, selector)),
+          distinctUntilChanged(),
+          map(dark => ({ el, dark }))
+        )
+    )
+  )
+}
+
+/* ----------------------------------------------------------------------------
+ * Functions
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Set up notebook cells and synchronize their palettes on navigation
+ *
+ * @param options - Options
+ */
+export function setupNotebook({ document$ }: SetupOptions): void {
+  document$
+    .pipe(
+      map(() => getElements(".jupyter-wrapper")),
+      tap(els => els.forEach(prepareNotebook)),
+      switchMap(watchNotebookThemes)
+    )
+      .subscribe(({ el, dark }) => {
+        for (const target of [el, ...getElements(".jp-Notebook", el)]) {
+          target.dataset.jpThemeLight = String(!dark)
+          target.dataset.jpThemeName = dark ? "JupyterLab Dark" : "JupyterLab Light"
+        }
+      })
 }

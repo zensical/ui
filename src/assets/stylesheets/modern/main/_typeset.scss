@@ -496,7 +496,8 @@ kbd {
   }
 
   // Data table
-  table:not([class]) {
+  table:not([class]),
+  .jupyter-wrapper .jp-RenderedHTML table.dataframe {
     display: inline-block;
     max-width: 100%;
     overflow: auto;
