@@ -60,15 +60,13 @@
     margin-block: 1em;
   }
 
-  // Hide the exporter's controls and duplicate clipboard text
-  .jp-Collapser,
-  .clipboard-copy-txt,
-  .notebook-copy {
+  // Hide the notebook's collapse controls in static pages
+  .jp-Collapser {
     display: none;
   }
 
   // Collapse the first column when the exporter omits the prompt
-  .jp-InputArea,
+  .jp-CodeCell .jp-InputArea,
   .jp-OutputArea-child {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -98,7 +96,7 @@
   }
 
   // Code block with an execution prompt
-  .jp-InputArea:has(> .jp-InputPrompt) {
+  .jp-CodeCell .jp-InputArea:has(> .jp-InputPrompt) {
 
     // Extend the code background across the prompt, leaving tags outside
     &::before {
@@ -135,15 +133,6 @@
     .highlight,
     pre {
       margin: 0;
-    }
-
-    // Match regular code blocks before JavaScript wraps the Pygments tokens
-    pre:not(:has(> code)) {
-      padding: px2em(10.5px, 13.6px) px2em(16px, 13.6px);
-      overflow: auto;
-      font-size: px2em(13.6px, 16px);
-      background-color: var(--md-code-bg-color);
-      border-radius: px2rem(2px);
     }
   }
 

@@ -31,12 +31,10 @@ import {
   merge,
   share,
   startWith,
-  switchMap,
-  tap
+  switchMap
 } from "rxjs"
 
 import { getElements, watchElementAttributes } from "~/browser"
-import { h } from "~/utilities"
 
 /* ----------------------------------------------------------------------------
  * Helper types
@@ -52,49 +50,6 @@ interface SetupOptions {
 /* ----------------------------------------------------------------------------
  * Helper functions
  * ------------------------------------------------------------------------- */
-
-/**
- * Prepare notebook inputs before mounting regular code blocks
- *
- * @param el - Notebook wrapper
- */
-function prepareNotebook(el: HTMLElement): void {
-  const inputs = getElements(".jp-InputArea-editor .highlight-ipynb > pre", el)
-  for (const pre of inputs) {
-    if (pre.querySelector(":scope > code"))
-      continue
-
-    // Empty cells can still have saved outputs
-    if (!pre.textContent?.trim()) {
-      pre.closest(".jp-Cell-inputWrapper")?.setAttribute("hidden", "")
-      continue
-    }
-
-    // Retain the syntax highlighting emitted by Pygments
-    const code = h("code")
-    while (pre.firstChild)
-      code.appendChild(pre.firstChild)
-    pre.appendChild(code)
-
-    // Replace the exporter's copy control with the native code toolbar
-    const button = pre.closest(".CodeMirror")?.querySelector(".notebook-copy")
-    if (button) {
-      if (!pre.closest(".no-copy"))
-        pre.classList.add("copy")
-      button.remove()
-    }
-  }
-
-  // Keep the prompt direction available to screen readers
-  for (const prompt of getElements(".jp-InputPrompt, .jp-OutputPrompt", el)) {
-    const match = prompt.textContent?.match(/^(In|Out)\s*(\[[\d\s*]*\]):$/)
-    if (match && !prompt.childElementCount)
-      prompt.replaceChildren(
-        h("span", { class: "md-visually-hidden" }, `${match[1]} `),
-        match[2]
-      )
-  }
-}
 
 /**
  * Resolve a custom dark selector, falling back to the configured scheme
@@ -165,7 +120,7 @@ function watchNotebookThemes(
     }
   }
 
-  // If any notebook has a custom selector, we cannot watch for attributes
+  // A custom selector can depend on attributes outside the palette
   const attributes = notebooks.some(({ selector }) => selector)
     ? undefined
     : [
@@ -196,7 +151,7 @@ function watchNotebookThemes(
  * ------------------------------------------------------------------------- */
 
 /**
- * Set up notebook cells and synchronize their palettes on navigation
+ * Synchronize notebook palettes on navigation
  *
  * @param options - Options
  */
@@ -204,7 +159,6 @@ export function setupNotebook({ document$ }: SetupOptions): void {
   document$
     .pipe(
       map(() => getElements(".jupyter-wrapper")),
-      tap(els => els.forEach(prepareNotebook)),
       switchMap(watchNotebookThemes)
     )
       .subscribe(({ el, dark }) => {

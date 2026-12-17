@@ -152,7 +152,7 @@ setupClipboardJS({ alert$ });
 // Set up language selector
 setupAlternate({ document$ });
 
-// Prepare notebook cells before mounting code blocks
+// Set up notebook palette integration
 setupNotebook({ document$ });
 
 // Set up progress indicator
