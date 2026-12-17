@@ -25,18 +25,28 @@
 
 import {
   Observable,
+  ReplaySubject,
   map,
+  merge,
   of,
   shareReplay,
+  switchMap,
   tap
 } from "rxjs"
 
+import { feature } from "~/_"
 import { watchScript } from "~/browser"
+import { Tooltip } from "~/components/tooltip2"
 import { h } from "~/utilities"
 
 import { Component } from "../../_"
 
 import themeCSS from "./index.css"
+import {
+  MermaidRender,
+  MermaidZoom,
+  mountMermaidZoom
+} from "./zoom"
 
 /* ----------------------------------------------------------------------------
  * Types
@@ -45,7 +55,27 @@ import themeCSS from "./index.css"
 /**
  * Mermaid diagram
  */
-export interface Mermaid {}
+export interface MermaidDiagram {}
+
+/**
+ * Mermaid diagram and its controls
+ */
+export type Mermaid =
+  | MermaidDiagram
+  | MermaidZoom
+  | Tooltip
+
+/* ----------------------------------------------------------------------------
+ * Helper types
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Rendered diagram
+ */
+interface Diagram {
+  host: HTMLElement                    // Host element
+  render: MermaidRender                // Rendered diagram
+}
 
 /* ----------------------------------------------------------------------------
  * Data
@@ -91,6 +121,7 @@ export function mountMermaid(
   el: HTMLElement
 ): Observable<Component<Mermaid>> {
   el.classList.remove("mermaid") // Hack: mitigate https://bit.ly/3CiN6Du
+  const diagram$ = new ReplaySubject<Diagram>(1)
   mermaid$ ||= fetchScripts()
     .pipe(
       tap(() => mermaid.initialize({
@@ -127,14 +158,27 @@ export function mountMermaid(
     const shadow = host.attachShadow({ mode: "closed" })
     shadow.innerHTML = svg
 
+    // Project controls from the light DOM of the host through a slot
+    const zoom = feature("content.mermaid.zoom")
+    if (zoom)
+      shadow.append(h("slot"))
+
     // Replace code block with diagram and bind functions
     el.replaceWith(host)
     bindFunctions?.(shadow)
+    if (zoom)
+      diagram$.next({ host, render: { svg, bindFunctions } })
   })
 
   // Create and return component
-  return mermaid$
-    .pipe(
-      map(() => ({ ref: el }))
-    )
+  return merge(
+    mermaid$
+      .pipe(
+        map(() => ({ ref: el }))
+      ),
+    diagram$
+      .pipe(
+        switchMap(({ host, render }) => mountMermaidZoom(host, render))
+      )
+  )
 }

@@ -25,6 +25,7 @@
 
 export * from "./annotation"
 export * from "./clipboard"
+export * from "./mermaid"
 export * from "./search"
 export * from "./source"
 export * from "./tabbed"

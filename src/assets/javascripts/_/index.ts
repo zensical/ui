@@ -40,6 +40,7 @@ export type Flag =
   | "content.code.select"              // Code selection
   | "content.footnote.tooltips"        // Footnote tooltips
   | "content.lazy"                     // Lazy content elements
+  | "content.mermaid.zoom"             // Mermaid diagram zoom
   | "content.tabs.link"                // Link content tabs
   | "content.tooltips"                 // Tooltips
   | "header.autohide"                  // Hide header
@@ -69,6 +70,11 @@ export type Translation =
   | "clipboard.copy"                   // Copy to clipboard
   | "clipboard.copied"                 // Copied to clipboard
   | "clipboard.error"                  // Copy failed
+  | "mermaid.close"                    // Close diagram
+  | "mermaid.expand"                   // Expand diagram
+  | "mermaid.zoom.in"                  // Zoom in
+  | "mermaid.zoom.out"                 // Zoom out
+  | "mermaid.zoom.reset"               // Reset zoom
   | "search.result.placeholder"        // Type to start searching
   | "search.result.none"               // No matching documents
   | "search.result.one"                // 1 matching document

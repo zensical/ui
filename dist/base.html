@@ -67,9 +67,9 @@
     {% endblock %}
     {% block styles %}
       {% if config.theme.variant == "modern" %}
-        {% set href = 'assets/stylesheets/modern/main.eb881c21.min.css' | url %}
+        {% set href = 'assets/stylesheets/modern/main.7fed4ca3.min.css' | url %}
       {% else %}
-        {% set href = 'assets/stylesheets/classic/main.8121bb91.min.css' | url %}
+        {% set href = 'assets/stylesheets/classic/main.a41cd700.min.css' | url %}
       {% endif %}
       <link rel="stylesheet" href="{{ href }}">
       {% if config.theme.palette %}
@@ -280,6 +280,11 @@
             "clipboard.copy": lang.t("clipboard.copy"),
             "clipboard.copied": lang.t("clipboard.copied"),
             "clipboard.error": lang.t("clipboard.error"),
+            "mermaid.close": lang.t("mermaid.close"),
+            "mermaid.expand": lang.t("mermaid.expand"),
+            "mermaid.zoom.in": lang.t("mermaid.zoom.in"),
+            "mermaid.zoom.out": lang.t("mermaid.zoom.out"),
+            "mermaid.zoom.reset": lang.t("mermaid.zoom.reset"),
             "search.result.placeholder": lang.t("search.result.placeholder"),
             "search.result.none": lang.t("search.result.none"),
             "search.result.one": lang.t("search.result.one"),
@@ -298,7 +303,7 @@
       </script>
     {% endblock %}
     {% block scripts %}
-      <script src="{{ 'assets/javascripts/bundle.40ef154a.min.js' | url }}"></script>
+      <script src="{{ 'assets/javascripts/bundle.329eb909.min.js' | url }}"></script>
       {% if timeago %}
         <script src="{{ 'assets/javascripts/git-revision-date-localized.592bf61f.min.js' | url }}"></script>
       {% endif %}

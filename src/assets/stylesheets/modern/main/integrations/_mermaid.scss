@@ -27,6 +27,15 @@
 // Rules
 // ----------------------------------------------------------------------------
 
+// Mermaid diagram button variables
+:root {
+  --md-mermaid-expand-icon: svg-load("lucide/maximize.svg");
+  --md-mermaid-zoom-in-icon: svg-load("lucide/zoom-in.svg");
+  --md-mermaid-zoom-out-icon: svg-load("lucide/zoom-out.svg");
+  --md-mermaid-zoom-reset-icon: svg-load("lucide/rotate-ccw.svg");
+  --md-mermaid-close-icon: svg-load("lucide/x.svg");
+}
+
 // Mermaid variables
 :root > * {
   --md-mermaid-font-family:            var(--md-text-font-family), sans-serif;
@@ -67,4 +76,137 @@
 .mermaid {
   margin: 1em 0;
   line-height: normal;
+}
+
+// ----------------------------------------------------------------------------
+
+// Page while a Mermaid diagram dialog is open - hide the scrollbar beneath
+html:has(.md-mermaid__dialog[open]) {
+  overflow: hidden;
+}
+
+// Mermaid diagram with controls
+.md-mermaid {
+  position: relative;
+
+  // Zoomed diagram - drag to pan, which must not select text along the way
+  &[data-md-zoomed] {
+    cursor: grab;
+    user-select: none;
+  }
+
+  // Panned diagram
+  &[data-md-panning] {
+    cursor: grabbing;
+  }
+
+  // Mermaid diagram navigation
+  &__nav {
+    position: absolute;
+    top: px2em(4px);
+    right: px2em(4px);
+    z-index: 1;
+    display: flex;
+    gap: px2rem(4px);
+    padding: px2rem(4px);
+    cursor: auto;
+    background-color: var(--md-code-bg-color);
+    border-radius: px2rem(2px);
+    opacity: 0;
+    transition: opacity 250ms;
+
+    // Show navigation on hover or focus, and always in the dialog
+    .md-mermaid:is(:hover, :focus-within) > &,
+    .md-mermaid__dialog & {
+      opacity: 1;
+    }
+
+    // Always show navigation on devices without hover
+    @media (hover: none) {
+      opacity: 1;
+    }
+
+    // Hide navigation when printing
+    @media print {
+      display: none;
+    }
+  }
+
+  // Mermaid diagram button
+  &__button {
+    display: block;
+    width: px2em(24px);
+    height: px2em(24px);
+    color: var(--md-default-fg-color--light);
+    cursor: pointer;
+    outline-color: var(--md-accent-fg-color);
+    outline-offset: px2rem(2px);
+    transition: color 250ms;
+
+    // Button on focus/hover
+    &.focus-visible,
+    &:hover {
+      color: var(--md-accent-fg-color);
+    }
+
+    // Button icon
+    &::after {
+      display: block;
+      width: px2em(18px);
+      height: px2em(18px);
+      margin: 0 auto;
+      content: "";
+      background-color: currentcolor;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+    }
+
+    // Button icon for expanding the diagram
+    &[data-md-type="expand"]::after {
+      mask-image: var(--md-mermaid-expand-icon);
+    }
+
+    // Button icon for zooming in
+    &[data-md-type="zoom-in"]::after {
+      mask-image: var(--md-mermaid-zoom-in-icon);
+    }
+
+    // Button icon for zooming out
+    &[data-md-type="zoom-out"]::after {
+      mask-image: var(--md-mermaid-zoom-out-icon);
+    }
+
+    // Button icon for resetting zoom
+    &[data-md-type="reset"]::after {
+      mask-image: var(--md-mermaid-zoom-reset-icon);
+    }
+
+    // Button icon for closing the dialog
+    &[data-md-type="close"]::after {
+      mask-image: var(--md-mermaid-close-icon);
+    }
+  }
+
+  // Mermaid diagram dialog - covers the entire viewport
+  &__dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    margin: 0;
+    font-size: px2rem(16px);
+    color: var(--md-default-fg-color);
+    background-color: var(--md-default-bg-color);
+    border: 0;
+
+    // Diagram in dialog - fill the dialog, and take over touch gestures
+    > .md-mermaid {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      touch-action: none;
+    }
+  }
 }
