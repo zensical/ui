@@ -24,6 +24,7 @@
  */
 
 export * from "./_"
+export * from "./attributes"
 export * from "./focus"
 export * from "./hover"
 export * from "./offset"

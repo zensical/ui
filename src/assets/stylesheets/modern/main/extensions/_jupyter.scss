@@ -1,0 +1,292 @@
+////
+/// Copyright (c) 2025-2026 Zensical and contributors
+///
+/// SPDX-License-Identifier: MIT
+/// Third-party contributions licensed under DCO
+///
+/// Permission is hereby granted, free of charge, to any person obtaining a
+/// copy of this software and associated documentation files (the "Software"),
+/// to deal in the Software without restriction, including without limitation
+/// the rights to use, copy, modify, merge, publish, distribute, sublicense,
+/// and/or sell copies of the Software, and to permit persons to whom the
+/// Software is furnished to do so, subject to the following conditions:
+///
+/// The above copyright notice and this permission notice shall be included in
+/// all copies or substantial portions of the Software.
+///
+/// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+/// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+/// FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL
+/// THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+/// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+/// FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+/// DEALINGS
+////
+
+@use "sass:color";
+
+// ----------------------------------------------------------------------------
+// Rules
+// ----------------------------------------------------------------------------
+
+// Retain the light palette background for plots with dark labels
+:root {
+  --md-jupyter-image-bg-color: var(--md-default-bg-color);
+}
+
+// ----------------------------------------------------------------------------
+
+// Jupyter notebook wrapper
+.md-typeset .jupyter-wrapper {
+  // Use the site palette and typeface for notebook content
+  --jp-content-font-color1: var(--md-default-fg-color);
+  --jp-ui-font-family:      var(--md-text-font-family);
+
+  color-scheme: light;
+  max-width: 100%;
+
+  // Dark notebook palette
+  &[data-jp-theme-light="false"] {
+    color-scheme: dark;
+  }
+
+  // Remove the notebook padding inside typeset content
+  .jp-Notebook {
+    padding: 0;
+  }
+
+  // Match the spacing of regular Markdown blocks
+  .jp-Cell {
+    margin-block: 1em;
+  }
+
+  // Hide the notebook's collapse controls in static pages
+  .jp-Collapser {
+    display: none;
+  }
+
+  // Collapse the first column when the exporter omits the prompt
+  .jp-CodeCell .jp-InputArea,
+  .jp-OutputArea-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  // Reserve the same width for input and output prompts
+  .jp-InputPrompt,
+  .jp-OutputPrompt {
+    grid-area: 1 / 1;
+    min-width: px2em(48px, 12px);
+    padding-inline: 0.5em;
+    font-family: var(--md-code-font-family);
+    font-size: px2em(12px, 15px);
+    line-height: 1.5;
+    color: var(--md-default-fg-color--light);
+    text-align: center;
+    white-space: pre;
+    user-select: none;
+  }
+
+  // Allow wide code and output to shrink within the content column
+  .jp-InputArea-editor,
+  .jp-OutputArea-output {
+    grid-area: 1 / 2;
+    min-width: 0;
+  }
+
+  // Code block with an execution prompt
+  .jp-CodeCell .jp-InputArea:has(> .jp-InputPrompt) {
+
+    // Extend the code background across the prompt, leaving tags outside
+    &::before {
+      grid-area: 1 / 1 / 2 / -1;
+      align-self: stretch;
+      content: "";
+      background-color: var(--md-code-bg-color);
+      border-radius: px2rem(8px);
+    }
+
+    // Separate the prompt from the source with a vertical rule
+    &::after {
+      grid-area: 1 / 1;
+      align-self: stretch;
+      margin-block: px2em(10.5px, 15px);
+      content: "";
+      border-inline-end: px2rem(1px) solid var(--md-typeset-table-color);
+    }
+  }
+
+  // Code cell input
+  .jp-InputArea-editor {
+
+    // Share the first baseline with the prompt when tags add a second row
+    &:has(> .celltoolbar) {
+      display: grid;
+      grid-row: 1 / span 2;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    // The cell already provides the spacing around the code block
+    .highlight,
+    pre {
+      margin: 0;
+    }
+  }
+
+  // Move the tag list below the source
+  .celltoolbar {
+    display: flex;
+    flex-wrap: wrap;
+    order: 1;
+    gap: px2em(6px, 11px);
+    padding: px2em(6px, 11px) px2em(16px, 11px) 0;
+    font-family: var(--md-code-font-family);
+    font-size: px2em(11px, 15px);
+  }
+
+  // Cell tag
+  .cell-tag {
+    padding-inline: 0.5em;
+    color: var(--md-default-fg-color--light);
+    background-color: var(--md-code-bg-color);
+    border-radius: px2rem(4px);
+  }
+
+  // Space successive outputs within a cell
+  .jp-OutputArea-child {
+    margin-block-start: px2em(10.5px, 15px);
+
+    // Align prompts to the top of scrollable tables
+    &:has(> .jp-RenderedHTML) {
+      align-items: start;
+
+      // Match the top padding of the first table row
+      .jp-OutputPrompt {
+        padding-block-start: 1em;
+      }
+    }
+  }
+
+  // Output prompt
+  .jp-OutputPrompt {
+    color: var(--md-code-hl-keyword-color);
+
+    // Show an arrow for outputs without an execution count
+    &:empty::before {
+      display: inline-block;
+      width: px2em(16px, 12px);
+      height: px2em(16px, 12px);
+      vertical-align: middle;
+      content: "";
+      background-color: currentcolor;
+      mask:
+        svg-load("lucide/corner-down-right.svg")
+        no-repeat center / contain;
+    }
+  }
+
+  // Scroll wide output within the cell
+  .jp-OutputArea-output {
+    overflow: auto;
+    scrollbar-color: var(--md-default-fg-color--lighter) transparent;
+    scrollbar-width: thin;
+
+    // Scale images to the available width
+    img,
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+
+  // Align text and HTML output with the first character of the source
+  .jp-RenderedText,
+  .jp-RenderedHTML {
+    padding-inline-start: px2em(16px, 15px);
+  }
+
+  // Match the font size of the input
+  .jp-RenderedText > pre {
+    margin: 0;
+    font-size: px2em(12.8px, 15px);
+  }
+
+  // ANSI red foreground
+  .ansi-red-fg {
+    color: var(--md-code-hl-number-color);
+  }
+
+  // ANSI green foreground
+  .ansi-green-fg {
+    color: var(--md-code-hl-string-color);
+  }
+
+  // ANSI bold text
+  .ansi-bold {
+    font-weight: 700;
+  }
+
+  // Highlight standard error and tracebacks
+  [data-mime-type="application/vnd.jupyter.stderr"] > pre {
+    padding: px2em(10.5px, 12.8px) px2em(16px, 12.8px);
+    overflow: auto;
+    background-color: color.adjust($clr-red-a200, $alpha: -0.9);
+    border-radius: px2rem(8px);
+  }
+
+  // HTML output
+  .jp-RenderedHTML {
+
+    // The output container already handles horizontal scrolling
+    .md-typeset__table,
+    .md-typeset__scrollwrap {
+      padding: 0;
+      margin: 0;
+    }
+
+    // Keep regular table spacing and align numeric values across rows
+    table:not([class]),
+    table.dataframe {
+      font-variant-numeric: tabular-nums;
+
+      // Table caption
+      caption {
+        margin-block-end: 0.5em;
+        text-align: start;
+      }
+    }
+  }
+
+  // Align prompts with the top of figures and equations
+  .jp-OutputArea-child:has(
+    > :is(.jp-RenderedSVG, .jp-RenderedImage, .jp-RenderedLatex)
+  ) {
+    align-items: start;
+
+    // Use the full content width when there is no execution count
+    .jp-OutputPrompt:empty {
+      display: none;
+    }
+  }
+
+  // Center plots and images
+  .jp-RenderedSVG > img,
+  .jp-RenderedImage > img {
+    display: block;
+    margin-inline: auto;
+  }
+
+  // SVG images loaded through img cannot inherit the page's text color
+  &[data-jp-theme-light="false"] .jp-RenderedSVG > img {
+    background-color: var(--md-jupyter-image-bg-color);
+    border-radius: px2rem(8px);
+  }
+
+  // Center equations
+  .jp-RenderedLatex {
+    text-align: center;
+  }
+}
