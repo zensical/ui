@@ -58,7 +58,7 @@ import {
   Viewport,
   getElement,
   getElementContainer,
-  getElementSize,
+  getElementOffsetAbsolute,
   getElements,
   getLocation,
   getOptionalElement,
@@ -346,10 +346,12 @@ export function mountTableOfContents(
               // Retrieve overflowing container and scroll
               const container = getElementContainer(anchor)
               if (typeof container !== "undefined") {
-                const offset = anchor.offsetTop - container.offsetTop
-                const { height } = getElementSize(container)
+                // The anchor and container can have different offset parents
+                const { y: anchorTop } = getElementOffsetAbsolute(anchor)
+                const { y: containerTop } = getElementOffsetAbsolute(container)
+                const offset = anchorTop - containerTop - container.clientTop
                 container.scrollTo({
-                  top: offset - height / 2,
+                  top: container.scrollTop + offset - container.clientHeight / 2,
                   behavior
                 })
               }
