@@ -136,8 +136,14 @@ function resolve(
     for (const key of ["href", "src"]) {
       const value = el.getAttribute(key)
       if (value && !/^(?:[a-z]+:)?\/\//i.test(value)) {
-        // @ts-expect-error - trick: self-assign to resolve URL
-        el[key] = new URL(el.getAttribute(key), base).toString()
+        // Keep references to local SVG resources inside the document
+        if (
+          el instanceof SVGElement &&
+          el.localName !== "a" &&
+          value.startsWith("#")
+        )
+          continue
+        el.setAttribute(key, new URL(value, base).href)
         break
       }
     }
