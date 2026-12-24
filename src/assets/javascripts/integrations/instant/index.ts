@@ -101,7 +101,7 @@ function handle(
 
   // Skip non-link elements and anchors used only as focus targets
   const el = ev.target.closest("a")
-  if (el === null || !el.hasAttribute("href"))
+  if (!(el instanceof HTMLAnchorElement) || !el.hasAttribute("href"))
     return EMPTY
 
   // Skip, as link opens in new window - we now know we have captured a click
@@ -168,8 +168,15 @@ function resolve(document: Document): Observable<Document> {
     for (const key of ["href", "src"]) {
       const value = el.getAttribute(key)
       if (value && !/^(?:[a-z]+:)?\/\//i.test(value)) {
-        // @ts-expect-error - trick: self-assign to resolve URL
-        el[key] = el[key]
+        if (el instanceof SVGElement) {
+          // Keep references to local SVG resources inside the document
+          if (el.localName !== "a" && value.startsWith("#"))
+            continue
+          el.setAttribute(key, new URL(value, document.baseURI).href)
+        } else {
+          // @ts-expect-error - trick: self-assign to resolve URL
+          el[key] = el[key]
+        }
         break
       }
     }
