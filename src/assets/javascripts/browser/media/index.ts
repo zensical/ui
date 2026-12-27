@@ -52,10 +52,12 @@ import {
  */
 export function watchMedia(query: string): Observable<boolean> {
   const media = matchMedia(query)
-  return fromEventPattern<boolean>(next => (
-    media.addListener(() => next(media.matches))
-  ))
+  return fromEventPattern<MediaQueryListEvent>(
+    next => media.addListener(next),
+    next => media.removeListener(next)
+  )
     .pipe(
+      map(() => media.matches),
       startWith(media.matches)
     )
 }

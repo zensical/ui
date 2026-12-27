@@ -311,6 +311,7 @@ export function mountTableOfContents(
     const nav = getOptionalElement(".md-sidebar--secondary")
     if (typeof nav !== "undefined") {
       fromEvent<MouseEvent>(document.body, "click")
+        .pipe(takeUntil(done$))
         .subscribe((event) => {
           const target = event.target as Node
           if (!nav.contains(target)) {
@@ -337,7 +338,8 @@ export function mountTableOfContents(
         .pipe(
           filter(({ prev }) => prev.length > 0),
           combineLatestWith(main$.pipe(observeOn(asyncScheduler))),
-          withLatestFrom(smooth$)
+          withLatestFrom(smooth$),
+          takeUntil(done$)
         )
           .subscribe(([[{ prev }], behavior]) => {
             const [anchor] = prev[prev.length - 1]
