@@ -448,9 +448,11 @@ export function setupInstantNavigation(
     // Handle instant navigation events that are triggered by the user clicking
     // on an anchor link with a hash fragment different from the current one, as
     // well as from popstate events, which are emitted when the user navigates
-    // back and forth between pages.
+    // back and forth between pages. Other pages are skipped, as the location is
+    // emitted before their document is loaded, and the current one is visible.
     document$.pipe(
       switchMap(() => location$),
+      filter(url => url.pathname === pathname),
       distinctUntilKeyChanged("hash"),
     ),
 
