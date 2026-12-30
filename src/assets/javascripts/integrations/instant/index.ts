@@ -106,9 +106,9 @@ function handle(
 
   // Skip, as link opens in new window - we now know we have captured a click
   // on a link, but the link either has a `target` property defined, or the
-  // user pressed the `meta` or `ctrl` key to open it in a new window. Thus,
-  // we need to filter this event as well.
-  if (el.target || ev.metaKey || ev.ctrlKey)
+  // user pressed a modifier key, e.g., to open it in a new tab or window, or
+  // to download it. Thus, we need to filter this event as well.
+  if (el.target || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)
     return EMPTY
 
   // Next, we must check if the URL is relevant for us, i.e., if it's an
