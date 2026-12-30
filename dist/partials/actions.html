@@ -1,15 +1,55 @@
 {#-
   This file was automatically generated - do not edit
 -#}
+<!--
+  Copyright (c) 2025-2026 Zensical and contributors
+
+  SPDX-License-Identifier: MIT
+  Third-party contributions licensed under DCO
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to
+  deal in the Software without restriction, including without limitation the
+  rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+  sell copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+  FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+  IN THE SOFTWARE.
+-->
+
+<!-- Actions -->
 {% if "content.action.copy" in features and page.markdown_url %}
-  <button type="button" title="{{ lang.t('action.copy') }}" aria-label="{{ lang.t('action.copy') }}" class="md-content__button md-icon" data-md-copy-url="{{ page.markdown_url | url }}">
+  <button
+    type="button"
+    title="{{ lang.t('action.copy') }}"
+    aria-label="{{ lang.t('action.copy') }}"
+    class="md-content__button md-icon"
+    data-md-copy-url="{{ page.markdown_url | url }}"
+  >
     {% set icon = config.theme.icon.copy or "material/content-copy" %}
     {% include ".icons/" ~ icon ~ ".svg" %}
   </button>
 {% endif %}
+
 {% if page.edit_url %}
+
+  <!-- Edit button -->
   {% if "content.action.edit" in features %}
-    <a href="{{ page.edit_url }}" title="{{ lang.t('action.edit') }}" class="md-content__button md-icon" rel="edit">
+    <a
+      href="{{ page.edit_url }}"
+      title="{{ lang.t('action.edit') }}"
+      class="md-content__button md-icon"
+      rel="edit"
+    >
       {% set icon = config.theme.icon.edit or "material/file-edit-outline" %}
       <span aria-hidden="true">
         {% include ".icons/" ~ icon ~ ".svg" %}
@@ -17,13 +57,19 @@
       <span class="md-visually-hidden">{{ lang.t('action.edit') }}</span>
     </a>
   {% endif %}
+
+  <!-- View button -->
   {% if "content.action.view" in features %}
     {% if "/blob/" in page.edit_url %}
       {% set part = "/blob/" %}
     {% else %}
       {% set part = "/edit/" %}
     {% endif %}
-    <a href="{{ page.edit_url | replace(part, '/raw/') }}" title="{{ lang.t('action.view') }}" class="md-content__button md-icon">
+    <a
+      href="{{ page.edit_url | replace(part, '/raw/') }}"
+      title="{{ lang.t('action.view') }}"
+      class="md-content__button md-icon"
+    >
       {% set icon = config.theme.icon.view or "material/file-eye-outline" %}
       <span aria-hidden="true">
         {% include ".icons/" ~ icon ~ ".svg" %}
