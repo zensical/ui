@@ -1,139 +1,61 @@
 {#-
   This file was automatically generated - do not edit
 -#}
-<!--
-  Copyright (c) 2025-2026 Zensical and contributors
-
-  SPDX-License-Identifier: MIT
-  Third-party contributions licensed under DCO
-
-  Permission is hereby granted, free of charge, to any person obtaining a copy
-  of this software and associated documentation files (the "Software"), to
-  deal in the Software without restriction, including without limitation the
-  rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
-  sell copies of the Software, and to permit persons to whom the Software is
-  furnished to do so, subject to the following conditions:
-
-  The above copyright notice and this permission notice shall be included in
-  all copies or substantial portions of the Software.
-
-  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-  FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
-  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-  FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
-  IN THE SOFTWARE.
--->
-
 {% import "partials/language.html" as lang with context %}
 {% set revision_date = config.plugins["git-revision-date-localized"] %}
 {% set timeago = revision_date and revision_date.config.enabled and revision_date.config.type == "timeago" %}
-
 <!doctype html>
 <html lang="{{ lang.t('language') }}" class="no-js">
   <head>
-
-    <!-- Meta tags -->
     {% block site_meta %}
-      <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width,initial-scale=1" />
-
-      <!-- Page description -->
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
       {% if page.meta and page.meta.description %}
-        <meta name="description" content="{{ page.meta.description | e }}" />
+        <meta name="description" content="{{ page.meta.description | e }}">
       {% elif config.site_description %}
-        <meta name="description" content="{{ config.site_description | e }}" />
+        <meta name="description" content="{{ config.site_description | e }}">
       {% endif %}
-
-      <!-- Page author -->
       {% if page.meta and page.meta.author %}
-        <meta name="author" content="{{ page.meta.author }}" />
+        <meta name="author" content="{{ page.meta.author }}">
       {% elif config.site_author %}
-        <meta name="author" content="{{ config.site_author }}" />
+        <meta name="author" content="{{ config.site_author }}">
       {% endif %}
-
-      <!-- Canonical -->
       {% if page.canonical_url %}
-        <link rel="canonical" href="{{ page.canonical_url }}" />
+        <link rel="canonical" href="{{ page.canonical_url }}">
       {% endif %}
-
-      <!-- RSS and JSON feeds -->
       {% for rss in config.plugins.rss.config %}
         {% if rss.config.enabled %}
           {% if rss.config.rss_feed_enabled %}
-            <link
-              rel="alternate"
-              type="application/rss+xml"
-              title="{{ lang.t('rss.created') | e }}"
-              href="{{ rss.config.feeds_filenames.rss_created | url }}"
-            />
-            <link
-              rel="alternate"
-              type="application/rss+xml"
-              title="{{ lang.t('rss.updated') | e }}"
-              href="{{ rss.config.feeds_filenames.rss_updated | url }}"
-            />
+            <link rel="alternate" type="application/rss+xml" title="{{ lang.t('rss.created') | e }}" href="{{ rss.config.feeds_filenames.rss_created | url }}">
+            <link rel="alternate" type="application/rss+xml" title="{{ lang.t('rss.updated') | e }}" href="{{ rss.config.feeds_filenames.rss_updated | url }}">
           {% endif %}
           {% if rss.config.json_feed_enabled %}
-            <link
-              rel="alternate"
-              type="application/feed+json"
-              title="JSON feed"
-              href="{{ rss.config.feeds_filenames.json_created | url }}"
-            />
-            <link
-              rel="alternate"
-              type="application/feed+json"
-              title="JSON feed of updated content"
-              href="{{ rss.config.feeds_filenames.json_updated | url }}"
-            />
+            <link rel="alternate" type="application/feed+json" title="JSON feed" href="{{ rss.config.feeds_filenames.json_created | url }}">
+            <link rel="alternate" type="application/feed+json" title="JSON feed of updated content" href="{{ rss.config.feeds_filenames.json_updated | url }}">
           {% endif %}
         {% endif %}
       {% endfor %}
-
-      <!-- LLM text files -->
       {% if config.plugins.llmstxt and config.plugins.llmstxt.config.enabled %}
-        <link rel="describedby" href="{{ 'llms.txt' | url }}" />
+        <link rel="describedby" href="{{ 'llms.txt' | url }}">
         {% if page.markdown_url %}
-          <link
-            rel="alternate"
-            type="text/markdown"
-            href="{{ page.markdown_url | url }}"
-          />
+          <link rel="alternate" type="text/markdown" href="{{ page.markdown_url | url }}">
         {% endif %}
       {% endif %}
-
-      <!-- Previous page -->
       {% if page.previous_page %}
-        <link rel="prev" href="{{ page.previous_page.url | url }}" />
+        <link rel="prev" href="{{ page.previous_page.url | url }}">
       {% endif %}
-
-      <!-- Next page -->
       {% if page.next_page %}
-        <link rel="next" href="{{ page.next_page.url | url }}" />
+        <link rel="next" href="{{ page.next_page.url | url }}">
       {% endif %}
-
-      <!-- Alternate versions -->
       {% if config.extra.alternate is iterable %}
         {% for alt in config.extra.alternate %}
-          <link
-            rel="alternate"
-            href="{{ alt.link | url }}"
-            hreflang="{{ alt.lang | d(lang.t('language')) }}"
-          />
+          <link rel="alternate" href="{{ alt.link | url }}" hreflang="{{ alt.lang | d(lang.t('language')) }}">
         {% endfor %}
       {% endif %}
-
-      <!-- Favicon -->
       {% set href = config.theme.favicon | d("assets/images/favicon.png") %}
-      <link rel="icon" href="{{ href | url }}" />
-
-      <!-- Generator banner -->
-      <meta name="generator" content="{{ generator }}" />
+      <link rel="icon" href="{{ href | url }}">
+      <meta name="generator" content="{{ generator }}">
     {% endblock %}
-
-    <!-- Site title -->
     {% block htmltitle %}
       {% if page.meta and page.meta.title %}
         <title>{{ page.meta.title }} - {{ config.site_name }}</title>
@@ -143,87 +65,52 @@
         <title>{{ config.site_name }}</title>
       {% endif %}
     {% endblock %}
-
-    <!-- Theme-related style sheets -->
     {% block styles %}
       {% if config.theme.variant == "modern" %}
         {% set href = 'assets/stylesheets/modern/main.537d608f.min.css' | url %}
       {% else %}
         {% set href = 'assets/stylesheets/classic/main.87aac699.min.css' | url %}
       {% endif %}
-      <link rel="stylesheet" href="{{ href }}" />
-
-      <!-- Extra color palette -->
+      <link rel="stylesheet" href="{{ href }}">
       {% if config.theme.palette %}
         {% if config.theme.variant == "modern" %}
           {% set href = 'assets/stylesheets/modern/palette.b60ce83d.min.css' | url %}
         {% else %}
           {% set href = 'assets/stylesheets/classic/palette.813d4b3f.min.css' | url %}
         {% endif %}
-        <link rel="stylesheet" href="{{ href }}" />
+        <link rel="stylesheet" href="{{ href }}">
       {% endif %}
-
-      <!-- Localized relative dates -->
       {% if timeago %}
-        <link
-          rel="stylesheet"
-          href="{{ 'assets/stylesheets/git-revision-date-localized.50f6a369.min.css' | url }}"
-        />
+        <link rel="stylesheet" href="{{ 'assets/stylesheets/git-revision-date-localized.50f6a369.min.css' | url }}">
       {% endif %}
-
-      <!-- Custom icons -->
       {% include "partials/icons.html" %}
     {% endblock %}
-
-    <!-- JavaScript libraries -->
     {% block libs %}
       {% for script in config.extra.polyfills %}
         {{ script | script_tag }}
       {% endfor %}
     {% endblock %}
-
-    <!-- Webfonts -->
     {% block fonts %}
-
-      <!-- Load fonts from Google -->
       {% if config.theme.font != false %}
         {% set text = config.theme.font.text | d("Roboto", true) %}
         {% set code = config.theme.font.code | d("Roboto Mono", true) %}
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css?family={{
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family={{
             text | replace(' ', '+') + ':300,300i,400,400i,500,500i,700,700i%7C' +
             code | replace(' ', '+') + ':400,400i,700,700i'
-          }}&amp;display=fallback"
-        />
-        <style>
-          :root {
-            --md-text-font: "{{ text }}";
-            --md-code-font: "{{ code }}";
-          }
-        </style>
+          }}&amp;display=fallback">
+        <style>:root{--md-text-font:"{{ text }}";--md-code-font:"{{ code }}"}</style>
       {% endif %}
     {% endblock %}
-
-    <!-- Custom style sheets -->
     {% for path in config.extra_css %}
-      <link rel="stylesheet" href="{{ path | url }}" />
+      <link rel="stylesheet" href="{{ path | url }}">
     {% endfor %}
-
-    <!-- Helper functions for inline scripts -->
     {% include "partials/javascripts/base.html" %}
-
-    <!-- Analytics -->
     {% block analytics %}
       {% include "partials/integrations/analytics.html" %}
     {% endblock %}
-
-    <!-- Custom front matter -->
     {% block extrahead %}{% endblock %}
   </head>
-
-  <!-- Set text direction and color palette, if defined -->
   {% set direction = config.theme.direction or lang.t("direction") %}
   {% if config.theme.palette %}
     {% set palette = config.theme.palette %}
@@ -233,67 +120,29 @@
     {% set scheme  = palette.scheme  | d("default", true) %}
     {% set primary = palette.primary | d("indigo", true) %}
     {% set accent  = palette.accent  | d("indigo", true) %}
-    <body
-      dir="{{ direction }}"
-      data-md-color-scheme="{{ scheme | replace(' ', '-') }}"
-      data-md-color-primary="{{ primary | replace(' ', '-') }}"
-      data-md-color-accent="{{ accent | replace(' ', '-') }}"
-    >
+    <body dir="{{ direction }}" data-md-color-scheme="{{ scheme | replace(' ', '-') }}" data-md-color-primary="{{ primary | replace(' ', '-') }}" data-md-color-accent="{{ accent | replace(' ', '-') }}">
   {% else %}
     <body dir="{{ direction }}">
   {% endif %}
     {% set features = config.theme.features or [] %}
-
-    <!--
-      State toggles - we need to set autocomplete="off" in order to reset the
-      drawer on back button invocation in some browsers
-    -->
-    <input
-      class="md-toggle"
-      data-md-toggle="drawer"
-      type="checkbox"
-      id="__drawer"
-      autocomplete="off"
-    />
-    <input
-      class="md-toggle"
-      data-md-toggle="search"
-      type="checkbox"
-      id="__search"
-      autocomplete="off"
-    />
-
-    <!-- Overlay for expanded drawer -->
-    <label
-      class="md-overlay" for="__drawer"
-      aria-hidden="true"
-    ></label>
-
-    <!-- Skip to content -->
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
     <div data-md-component="skip">
       <a href="#__skip" class="md-skip">
         {{ lang.t("action.skip") }}
       </a>
     </div>
-
-    <!-- Announcement bar -->
     <div data-md-component="announce">
       {% if self.announce() %}
         <aside class="md-banner">
           <div class="md-banner__inner md-grid md-typeset">
-
-            <!-- Button to dismiss announcement -->
             {% if "announce.dismiss" in features %}
-              <button
-                class="md-banner__button md-icon"
-                aria-label="{{ lang.t('announce.dismiss') }}"
-              >
+              <button class="md-banner__button md-icon" aria-label="{{ lang.t('announce.dismiss') }}">
                 {% set icon = config.theme.icon.close or "material/close" %}
                 {% include ".icons/" ~ icon ~ ".svg" %}
               </button>
             {% endif %}
-
-            <!-- Announcement bar content -->
             {% block announce %}{% endblock %}
           </div>
           {% if "announce.dismiss" in features %}
@@ -302,8 +151,6 @@
         </aside>
       {% endif %}
     </div>
-
-    <!-- Version warning -->
     {% if config.extra.version %}
       <div data-md-color-scheme="default" data-md-component="outdated" hidden>
         {% if self.outdated() %}
@@ -316,19 +163,11 @@
         {% endif %}
       </div>
     {% endif %}
-
-    <!-- Header -->
     {% block header %}
       {% include "partials/header.html" %}
     {% endblock %}
-
-    <!-- Container -->
     <div class="md-container" data-md-component="container">
-
-      <!-- Hero teaser -->
       {% block hero %}{% endblock %}
-
-      <!-- Navigation tabs (collapsing) -->
       {% block tabs %}
         {% if "navigation.tabs.sticky" not in features %}
           {% if "navigation.tabs" in features %}
@@ -336,25 +175,14 @@
           {% endif %}
         {% endif %}
       {% endblock %}
-
-      <!-- Main area -->
       <main class="md-main" data-md-component="main">
         <div class="md-main__inner md-grid">
-
-          <!-- Sidebars -->
           {% block site_nav %}
-
-            <!-- Navigation -->
             {% if nav %}
               {% if page.meta and page.meta.hide %}
                 {% set hidden = "hidden" if "navigation" in page.meta.hide %}
               {% endif %}
-              <div
-                class="md-sidebar md-sidebar--primary"
-                data-md-component="sidebar"
-                data-md-type="navigation"
-                {{ hidden }}
-              >
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" {{ hidden }}>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     {% include "partials/nav.html" %}
@@ -362,35 +190,20 @@
                 </div>
               </div>
             {% endif %}
-
-            <!-- Table of contents -->
             {% if "toc.integrate" not in features %}
               {% if page.meta and page.meta.hide %}
                 {% set hidden = "hidden" if "toc" in page.meta.hide %}
               {% endif %}
-              <div
-                class="md-sidebar md-sidebar--secondary"
-                data-md-component="sidebar"
-                data-md-type="toc"
-                {{ hidden }}
-              >
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" {{ hidden }}>
                 <div class="md-sidebar__scrollwrap">
                   {% if config.theme.variant != "classic" %}
                     {% set toc = page.toc %}
-
-                    <!-- Don't render a button if there're no items -->
                     {% set first = toc | first %}
                     {% if first and first.level == 1 %}
                       {% set toc = first.children %}
                     {% endif %}
-
-                    <!-- Table of contents title and list -->
                     {% if toc %}
-                      <input
-                        class="md-nav__toggle md-toggle"
-                        type="checkbox"
-                        id="__toc"
-                      />
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
                       <div class="md-sidebar-button__wrapper">
                         <label class="md-sidebar-button" for="__toc"></label>
                       </div>
@@ -403,17 +216,11 @@
               </div>
             {% endif %}
           {% endblock %}
-
-          <!-- Page content container -->
           {% block container %}
             <div class="md-content" data-md-component="content">
-
-              <!-- Navigation path (breadcrumbs) -->
               {% if "navigation.path" in features %}
                 {% include "partials/path.html" %}
               {% endif %}
-
-              <!-- Page content -->
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 {% block content %}
@@ -422,34 +229,22 @@
               </article>
             </div>
           {% endblock %}
-
-          <!-- User preference: content -->
           {% include "partials/javascripts/content.html" %}
         </div>
-
-        <!-- Back-to-top button -->
         {% if "navigation.top" in features %}
           {% include "partials/top.html" %}
         {% endif %}
       </main>
-
-      <!-- Footer -->
       {% block footer %}
         {% include "partials/footer.html" %}
       {% endblock %}
     </div>
-
-    <!-- Dialog -->
     <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
       <div class="md-dialog__inner md-typeset"></div>
     </div>
-
-    <!-- Progress indicator -->
     {% if "navigation.instant.progress" in features %}
       {% include "partials/progress.html" %}
     {% endif %}
-
-    <!-- Consent -->
     {% if config.extra.consent %}
       <div class="md-consent" data-md-component="consent" id="__consent" hidden>
         <div class="md-consent__overlay"></div>
@@ -459,36 +254,24 @@
           </form>
         </aside>
       </div>
-
-      <!-- User preference: consent -->
       {% include "partials/javascripts/consent.html" %}
     {% endif %}
-
-    <!-- Theme-related configuration -->
     {% block config %}
       {% set _ = namespace() %}
-
-      <!-- Extra configuration -->
       {% set _.annotate = config.extra.annotate %}
       {% set _.tags = config.extra.tags %}
-
-      <!-- Redirects -->
       {% if "redirects" in config.plugins %}
         {% set redirects = config.plugins["redirects"] | attr("config") %}
         {% if redirects.enabled %}
           {% set _.redirect = "redirect.json" | url %}
         {% endif %}
       {% endif %}
-
-      <!-- Versioning -->
       {%- if config.extra.version -%}
         {%- set mike = config.plugins.mike -%}
         {%- if not mike or mike.config.version_selector -%}
           {%- set _.version = config.extra.version -%}
         {%- endif -%}
       {%- endif -%}
-
-      <!-- Configuration -->
       <script id="__config" type="application/json">
         {{- {
           "base": base_url,
@@ -514,17 +297,11 @@
         } | tojson -}}
       </script>
     {% endblock %}
-
-    <!-- Theme-related JavaScript -->
     {% block scripts %}
       <script src="{{ 'assets/javascripts/bundle.969438c4.min.js' | url }}"></script>
-
-      <!-- Localized relative dates -->
       {% if timeago %}
         <script src="{{ 'assets/javascripts/git-revision-date-localized.592bf61f.min.js' | url }}"></script>
       {% endif %}
-
-      <!-- Custom JavaScript -->
       {% for script in config.extra_javascript %}
         {{ script | script_tag }}
       {% endfor %}
