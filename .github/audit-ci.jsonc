@@ -2,5 +2,17 @@
   "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
   "low": true,
   "package-manager": "npm",
-  "extra-args": ["--package-lock-only", "--ignore-scripts"]
+  "extra-args": ["--package-lock-only", "--ignore-scripts"],
+  "allowlist": [
+    // The minifier only processes repository-owned theme templates at package
+    // build time. No user content or rendered Zensical project pages enter it.
+    "GHSA-64vc-xmc6-68xc|html-minifier-terser",
+    "GHSA-8hjf-fpv2-qp3w|html-minifier-terser",
+    "GHSA-8qm5-hj8f-2jcg|html-minifier-terser",
+    "GHSA-fqqw-8w82-9whr|html-minifier-terser",
+    "GHSA-rhj3-8v7v-9x9v|html-minifier-terser",
+    "GHSA-w94h-pxwq-2r67|html-minifier-terser",
+    "GHSA-xj2w-hgmw-33h3|html-minifier-terser",
+    "GHSA-xwg2-h89f-j6f4|html-minifier-terser"
+  ]
 }
