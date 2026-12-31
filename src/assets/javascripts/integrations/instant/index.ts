@@ -527,10 +527,11 @@ export function setupInstantNavigation(
   // that produced them, since the next URL is set before it has loaded.
   viewport$.pipe(
     distinctUntilKeyChanged("offset"),
-    withLatestFrom(document$.pipe(
-      map(getLocation),
-      startWith(getLocation())
-    )),
+    // Wait for initial scroll restoration before recording viewport offsets.
+    withLatestFrom(merge(
+      fromEvent(document, "DOMContentLoaded", { once: true }),
+      document$
+    ).pipe(map(getLocation))),
     // Discard outgoing offsets before a navigation can return to their path
     // while the history write is queued.
     filter(([, url]) => url.pathname === getLocation().pathname),
