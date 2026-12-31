@@ -107,26 +107,24 @@ export function setupAlternate(
           // version. If so, we need to prevent the default navigation behavior
           // and instead navigate to the correct page, if we can resolve it.
           if (el && !el.target) {
-            const result = [...alternate].find(([url]) => (
-              el.href.startsWith(`${url}/`)
-            ))
+            const url = el.href.replace(/\/$/, "")
+            const sitemap = alternate.get(url)
 
             // Check, that we got a sitemap at least, so we know that we either
             // navigate on the current site, or to an alternate site
-            if (typeof result === "undefined")
+            if (!sitemap)
               return EMPTY
 
-            // Check that we go to and alternate site
-            const [url, sitemap] = result
-            const location = getLocation()
-            if (location.href.startsWith(url))
+            // Compare site roots, which can overlap as URL prefixes
+            const config = configuration()
+            if (config.base.replace(/\/$/, "") === url)
               return EMPTY
 
             // Isolate the part to which we navigate and check if it's in the
             // sitemap that we resolved earlier @todo: refactor this, as the
             // semantics slightly changed due to the new sitemap resolution
             // implementation, which normalizes all URLs.
-            const config = configuration()
+            const location = getLocation()
             let path = location.href.replace(config.base, "")
             path = `${url}/${path}`
             const target = sitemap.has(path.split("#")[0])
