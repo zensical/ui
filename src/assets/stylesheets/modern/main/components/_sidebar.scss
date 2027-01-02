@@ -153,10 +153,12 @@
         width: px2rem(234px);
         pointer-events: none;
         opacity: 0;
+        visibility: hidden;
         max-height: 50vh;
         transition:
           transform 0ms 250ms,
-          opacity 250ms;
+          opacity 250ms,
+          visibility 0ms 250ms;
         transform: translateY(px2rem(8px));
         overflow-y: auto;
         background-color: var(--md-default-bg-color);
@@ -169,9 +171,11 @@
       [type="checkbox"]:checked ~ .md-sidebar__inner {
           pointer-events: initial;
           opacity: 1;
+          visibility: visible;
           transition:
             transform 400ms cubic-bezier(0, 1, 0.35, 1),
             opacity   250ms,
+            visibility  0ms,
             z-index     0ms;
           transform: translateY(0);
       }

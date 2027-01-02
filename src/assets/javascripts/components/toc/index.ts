@@ -64,6 +64,7 @@ import {
   getOptionalElement,
   watchElementSize
 } from "~/browser"
+import { h } from "~/utilities"
 
 import {
   Component,
@@ -318,10 +319,56 @@ export function mountTableOfContents(
             const input = getOptionalElement<HTMLInputElement>(
               ".md-nav__toggle", nav
             )
-            if (typeof input !== "undefined")
-              input.checked = false
+            if (input?.checked)
+              input.click()
           }
         })
+    }
+
+    // Enhance the floating table of contents toggle
+    const sidebar = el.closest(".md-sidebar--secondary")
+    const panel = el.closest<HTMLElement>(".md-sidebar__inner")
+    const label = sidebar?.querySelector<HTMLLabelElement>(
+      "label.md-sidebar-button"
+    )
+    const input = label?.control
+    if (sidebar && panel && label && input instanceof HTMLInputElement) {
+      panel.id ||= "__toc-panel"
+      const button = h("button", {
+        type: "button",
+        class: label.className,
+        "aria-controls": panel.id,
+        "aria-label": el.closest("nav")?.getAttribute("aria-label") ?? undefined
+      }, ...Array.from(label.childNodes, node => node.cloneNode(true)))
+      label.replaceWith(button)
+
+      // Keep the button in sync with the native toggle
+      fromEvent(input, "change")
+        .pipe(
+          startWith(null),
+          takeUntil(done$),
+          finalize(() => button.replaceWith(label))
+        )
+          .subscribe(() => {
+            button.setAttribute("aria-expanded", `${input.checked}`)
+          })
+
+      // Toggle on click or return focus to the button on Escape
+      merge(
+        fromEvent(button, "click"),
+        fromEvent<KeyboardEvent>(sidebar, "keydown").pipe(
+          filter(({ key }) => key === "Escape" && (
+            input.checked && !!button.offsetWidth
+          )),
+          tap(event => {
+            event.preventDefault()
+            event.stopPropagation()
+            button.focus()
+          })
+        )
+      )
+        .pipe(takeUntil(done$))
+        .subscribe(() => input.click())
     }
 
     // Set up following, if enabled
